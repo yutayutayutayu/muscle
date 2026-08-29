@@ -1,0 +1,129 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+  :root{
+    --bg:#121214; --bg-card:#1c1c20; --bg-card-2:#232327; --border:#2a2a2f;
+    --text:#f4f3ef; --text-dim:#9c9ba1; --text-faint:#5e5e63;
+    --accent:oklch(0.70 0.19 38); --accent-press:oklch(0.60 0.19 38); --accent-dim:oklch(0.70 0.19 38 / 0.14);
+    --green:oklch(0.72 0.17 150); --green-dim:oklch(0.72 0.17 150 / 0.14);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}
+  a{color:var(--accent);text-decoration:none;} a:hover{color:var(--accent-press);}
+  .num{font-family:'Bebas Neue','Arial Narrow',sans-serif;letter-spacing:0.5px;}
+  button{font-family:inherit;cursor:pointer;border:none;}
+</style>
+</helmet>
+
+<div style="width:390px;height:844px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;position:relative;">
+
+  <div style="flex:1;overflow-y:auto;padding:28px 20px 20px;display:flex;flex-direction:column;gap:22px;">
+
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div class="num" style="font-size:26px;letter-spacing:1px;">MUSCLE LOG</div>
+      <div style="display:flex;align-items:center;gap:6px;background:var(--bg-card);border:1px solid var(--border);border-radius:999px;padding:6px 12px;">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="var(--accent)"><path d="M12 2c1 3-3 4-3 7a3 3 0 0 0 6 0c0-1-.5-2-1-2.5 2 1 3 3 3 5.5a5 5 0 0 1-10 0c0-4 3-5 5-10Z"/></svg>
+        <span style="font-size:13px;font-weight:700;">5日連続</span>
+      </div>
+    </div>
+
+    <div style="font-size:14px;color:var(--text-dim);">今週も記録を積み上げていきましょう</div>
+
+    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:16px;">
+      <div>
+        <div style="font-size:12px;color:var(--accent);font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">今日のメニュー</div>
+        <div class="num" style="font-size:32px;margin-top:6px;">プッシュデイ</div>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:2px;">胸・肩・三頭筋 ・ 6種目</div>
+      </div>
+      <button style="background:var(--accent);color:#161206;font-weight:700;font-size:15px;border-radius:14px;padding:15px 18px;display:flex;align-items:center;justify-content:center;gap:8px;">
+        トレーニング開始
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#161206" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+
+    <div style="display:flex;gap:12px;">
+      <div style="flex:1;background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:16px;">
+        <div style="font-size:12px;color:var(--text-dim);">今週のセッション</div>
+        <div class="num" style="font-size:28px;margin-top:4px;">3<span style="font-size:16px;color:var(--text-faint);">/4</span></div>
+      </div>
+      <div style="flex:1;background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:16px;">
+        <div style="font-size:12px;color:var(--text-dim);">総ボリューム</div>
+        <div class="num" style="font-size:28px;margin-top:4px;">12,450<span style="font-size:14px;color:var(--text-faint);"> kg</span></div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-size:15px;font-weight:700;">最近のPR</div>
+        <div style="font-size:13px;color:var(--text-dim);">すべて見る</div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:12px 16px;">
+        <div><div style="font-size:14px;font-weight:600;">ベンチプレス</div><div style="font-size:12px;color:var(--text-faint);margin-top:2px;">8月24日</div></div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">
+          <div class="num" style="font-size:19px;">100kg</div>
+          <div style="display:flex;align-items:center;gap:2px;background:var(--green-dim);color:var(--green);font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;">
+            <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="var(--green)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>+2.5kg
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:12px 16px;">
+        <div><div style="font-size:14px;font-weight:600;">スクワット</div><div style="font-size:12px;color:var(--text-faint);margin-top:2px;">8月20日</div></div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">
+          <div class="num" style="font-size:19px;">130kg</div>
+          <div style="display:flex;align-items:center;gap:2px;background:var(--green-dim);color:var(--green);font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;">
+            <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="var(--green)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>+5kg
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:12px 16px;">
+        <div><div style="font-size:14px;font-weight:600;">デッドリフト</div><div style="font-size:12px;color:var(--text-faint);margin-top:2px;">8月15日</div></div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">
+          <div class="num" style="font-size:19px;">150kg</div>
+          <div style="display:flex;align-items:center;gap:2px;background:var(--green-dim);color:var(--green);font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;">
+            <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="var(--green)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>+2.5kg
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div style="display:flex;justify-content:space-around;align-items:center;padding:12px 8px 16px;background:var(--bg-card);border-top:1px solid var(--border);">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--accent);">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9h12v-9"/></svg>
+      <span style="font-size:10px;font-weight:700;">ホーム</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--text-faint);">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6M2 10v4M20 9v6M22 10v4M7 12h10"/><rect x="6" y="7" width="2.4" height="10" rx="1"/><rect x="15.6" y="7" width="2.4" height="10" rx="1"/></svg>
+      <span style="font-size:10px;">記録</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--text-faint);">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l5-5 4 4 7-8"/><path d="M15 6h5v5"/></svg>
+      <span style="font-size:10px;">進捗</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--text-faint);">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+      <span style="font-size:10px;">履歴</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--text-faint);">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 21 8l-9 5-9-5 9-5Z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/></svg>
+      <span style="font-size:10px;">ルーティン</span>
+    </div>
+  </div>
+
+</div>
+
+</x-dc>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+  :root{
+    --bg:#121214; --bg-card:#1c1c20; --bg-card-2:#232327; --border:#2a2a2f;
+    --text:#f4f3ef; --text-dim:#9c9ba1; --text-faint:#5e5e63;
+    --accent:oklch(0.70 0.19 38); --accent-press:oklch(0.60 0.19 38); --accent-dim:oklch(0.70 0.19 38 / 0.14);
+    --green:oklch(0.72 0.17 150); --green-dim:oklch(0.72 0.17 150 / 0.14);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}
+  a{color:var(--accent);text-decoration:none;} a:hover{color:var(--accent-press);}
+  .num{font-family:'Bebas Neue','Arial Narrow',sans-serif;letter-spacing:0.5px;}
+  button{font-family:inherit;cursor:pointer;}
+  .chip::-webkit-scrollbar{display:none;}
+</style>
+</helmet>
+
+<div style="width:390px;height:844px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;position:relative;">
+
+  <div style="flex:1;overflow-y:auto;padding:24px 20px 20px;display:flex;flex-direction:column;gap:18px;">
+
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--text)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        <div style="font-size:20px;font-weight:700;">記録</div>
+      </div>
+      <div style="font-size:14px;color:var(--accent);font-weight:700;">完了</div>
+    </div>
+
+    <div class="chip" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;">
+      <sc-for list="{{chips}}" as="chip" hint-placeholder-count="3">
+        <button onClick="{{chip.pick}}" style="flex-shrink:0;background:{{chip.bg}};color:{{chip.color}};border:1px solid {{chip.border}};border-radius:999px;padding:9px 16px;font-size:13px;font-weight:600;white-space:nowrap;">{{chip.name}}</button>
+      </sc-for>
+      <button style="flex-shrink:0;background:transparent;color:var(--text-faint);border:1px dashed var(--border);border-radius:999px;padding:9px 14px;font-size:13px;">+ 種目</button>
+    </div>
+
+    <div class="num" style="font-size:26px;">{{exerciseName}}</div>
+
+    <div style="display:flex;align-items:center;gap:8px;background:var(--bg-card-2);border-radius:12px;padding:10px 14px;">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="var(--text-faint)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+      <span style="font-size:12px;color:var(--text-dim);">前回: {{previous}}</span>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;padding:0 4px;font-size:11px;color:var(--text-faint);font-weight:700;text-transform:uppercase;letter-spacing:0.04em;">
+      <span style="width:32px;">SET</span>
+      <span style="flex:1;margin-left:8px;">重量 / 回数</span>
+      <span>完了</span>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <sc-for list="{{sets}}" as="set" hint-placeholder-count="3">
+        <div style="display:flex;align-items:center;justify-content:space-between;background:{{set.rowBg}};border:1px solid {{set.rowBorder}};border-radius:14px;padding:12px 14px;">
+          <div class="num" style="width:32px;font-size:18px;color:var(--text-dim);">{{set.number}}</div>
+          <div style="flex:1;display:flex;align-items:baseline;gap:8px;">
+            <span class="num" style="font-size:20px;">{{set.weightLabel}}</span>
+            <span style="font-size:13px;color:var(--text-dim);">× {{set.reps}} 回</span>
+          </div>
+          <button onClick="{{set.toggle}}" style="width:28px;height:28px;border-radius:50%;background:{{set.checkBg}};border:1.5px solid var(--accent);display:flex;align-items:center;justify-content:center;">
+            <sc-if value="{{set.done}}" hint-placeholder-val="{{true}}">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="var(--bg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+            </sc-if>
+          </button>
+        </div>
+      </sc-for>
+
+      <button onClick="{{addSet}}" style="display:flex;align-items:center;justify-content:center;gap:6px;background:transparent;border:1.5px dashed var(--border);border-radius:14px;padding:13px;color:var(--text-dim);font-size:14px;font-weight:600;">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--text-dim)" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        セット追加
+      </button>
+    </div>
+
+  </div>
+
+  <div style="padding:14px 20px 18px;background:var(--bg-card);border-top:1px solid var(--border);">
+    <button style="width:100%;background:var(--accent);color:#161206;font-weight:700;font-size:15px;border-radius:14px;padding:15px;border:none;">この種目を保存</button>
+  </div>
+
+</div>
+
+</x-dc>
+<script data-dc-script>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      exerciseIndex: 0,
+      exercises: [
+        { name: 'ベンチプレス', previous: '92.5kg × 8 × 3set', sets: [
+          { weight: 95, reps: 8, done: true },
+          { weight: 95, reps: 8, done: true },
+          { weight: 95, reps: 6, done: false }
+        ]},
+        { name: 'ショルダープレス', previous: '40kg × 10 × 3set', sets: [
+          { weight: 42.5, reps: 10, done: true },
+          { weight: 42.5, reps: 9, done: false }
+        ]},
+        { name: 'ディップス', previous: '自重 × 12 × 3set', sets: [
+          { weight: 0, reps: 12, done: false },
+          { weight: 0, reps: 10, done: false }
+        ]}
+      ]
+    };
+  }
+
+  pickExercise(i) {
+    this.setState({ exerciseIndex: i });
+  }
+
+  toggleSet(i) {
+    const exercises = this.state.exercises.map((ex, ei) => {
+      if (ei !== this.state.exerciseIndex) return ex;
+      return { ...ex, sets: ex.sets.map((s, si) => si === i ? { ...s, done: !s.done } : s) };
+    });
+    this.setState({ exercises });
+  }
+
+  addSet() {
+    const exercises = this.state.exercises.map((ex, ei) => {
+      if (ei !== this.state.exerciseIndex) return ex;
+      const last = ex.sets[ex.sets.length - 1];
+      return { ...ex, sets: [...ex.sets, { weight: last ? last.weight : 20, reps: last ? last.reps : 8, done: false }] };
+    });
+    this.setState({ exercises });
+  }
+
+  renderVals() {
+    const cur = this.state.exercises[this.state.exerciseIndex];
+    const chips = this.state.exercises.map((ex, i) => {
+      const selected = i === this.state.exerciseIndex;
+      return {
+        name: ex.name,
+        bg: selected ? 'var(--accent)' : 'var(--bg-card)',
+        color: selected ? '#161206' : 'var(--text-dim)',
+        border: selected ? 'var(--accent)' : 'var(--border)',
+        pick: () => this.pickExercise(i)
+      };
+    });
+    const sets = cur.sets.map((s, i) => ({
+      number: i + 1,
+      weightLabel: s.weight > 0 ? (s.weight + 'kg') : '自重',
+      reps: s.reps,
+      done: s.done,
+      rowBg: s.done ? 'var(--accent-dim)' : 'var(--bg-card)',
+      rowBorder: s.done ? 'var(--accent)' : 'var(--border)',
+      checkBg: s.done ? 'var(--accent)' : 'transparent',
+      toggle: () => this.toggleSet(i)
+    }));
+    return {
+      exerciseName: cur.name,
+      previous: cur.previous,
+      chips,
+      sets,
+      addSet: () => this.addSet()
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+  :root{
+    --bg:#121214; --bg-card:#1c1c20; --bg-card-2:#232327; --border:#2a2a2f;
+    --text:#f4f3ef; --text-dim:#9c9ba1; --text-faint:#5e5e63;
+    --accent:oklch(0.70 0.19 38); --accent-press:oklch(0.60 0.19 38); --accent-dim:oklch(0.70 0.19 38 / 0.14); --accent-fill:oklch(0.70 0.19 38 / 0.18);
+    --green:oklch(0.72 0.17 150); --green-dim:oklch(0.72 0.17 150 / 0.14);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}
+  a{color:var(--accent);text-decoration:none;}
+  .num{font-family:'Bebas Neue','Arial Narrow',sans-serif;letter-spacing:0.5px;}
+  button{font-family:inherit;cursor:pointer;}
+  .chip::-webkit-scrollbar{display:none;}
+</style>
+</helmet>
+
+<div style="width:390px;height:844px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;position:relative;">
+
+  <div style="flex:1;overflow-y:auto;padding:24px 20px 20px;display:flex;flex-direction:column;gap:18px;">
+
+    <div style="font-size:20px;font-weight:700;">進捗</div>
+
+    <div class="chip" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;">
+      <sc-for list="{{chips}}" as="chip" hint-placeholder-count="3">
+        <button onClick="{{chip.pick}}" style="flex-shrink:0;background:{{chip.bg}};color:{{chip.color}};border:1px solid {{chip.border}};border-radius:999px;padding:9px 16px;font-size:13px;font-weight:600;white-space:nowrap;">{{chip.name}}</button>
+      </sc-for>
+    </div>
+
+    <div style="display:flex;gap:10px;">
+      <div style="flex:1;background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:14px;">
+        <div style="font-size:11px;color:var(--text-dim);">自己ベスト</div>
+        <div class="num" style="font-size:22px;margin-top:2px;">{{best}}kg</div>
+      </div>
+      <div style="flex:1;background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:14px;">
+        <div style="font-size:11px;color:var(--text-dim);">推定1RM</div>
+        <div class="num" style="font-size:22px;margin-top:2px;">{{oneRm}}kg</div>
+      </div>
+      <div style="flex:1;background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:14px;">
+        <div style="font-size:11px;color:var(--text-dim);">今月</div>
+        <div class="num" style="font-size:22px;margin-top:2px;color:var(--green);">+{{monthGain}}</div>
+      </div>
+    </div>
+
+    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:20px;padding:18px 16px 12px;">
+      <svg viewBox="0 0 330 190" width="100%" height="190">
+        <path d="{{areaPath}}" fill="var(--accent-fill)" stroke="none"></path>
+        <path d="{{linePath}}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+        <sc-for list="{{points}}" as="pt" hint-placeholder-count="6">
+          <circle cx="{{pt.x}}" cy="{{pt.y}}" r="{{pt.r}}" fill="{{pt.fill}}" stroke="var(--bg-card)" stroke-width="2"></circle>
+          <text x="{{pt.x}}" y="176" font-size="10" fill="var(--text-faint)" text-anchor="middle">{{pt.label}}</text>
+        </sc-for>
+      </svg>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <div style="font-size:15px;font-weight:700;">記録一覧</div>
+      <sc-for list="{{history}}" as="h" hint-placeholder-count="4">
+        <div style="display:flex;justify-content:space-between;align-items:center;background:var(--bg-card-2);border-radius:12px;padding:11px 14px;">
+          <span style="font-size:13px;color:var(--text-dim);">{{h.date}}</span>
+          <span class="num" style="font-size:16px;">{{h.weight}}kg</span>
+        </div>
+      </sc-for>
+    </div>
+
+  </div>
+
+  <div style="display:flex;justify-content:space-around;align-items:center;padding:12px 8px 16px;background:var(--bg-card);border-top:1px solid var(--border);">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--text-faint);">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9h12v-9"/></svg>
+      <span style="font-size:10px;">ホーム</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--text-faint);">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6M2 10v4M20 9v6M22 10v4M7 12h10"/><rect x="6" y="7" width="2.4" height="10" rx="1"/><rect x="15.6" y="7" width="2.4" height="10" rx="1"/></svg>
+      <span style="font-size:10px;">記録</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--accent);">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l5-5 4 4 7-8"/><path d="M15 6h5v5"/></svg>
+      <span style="font-size:10px;font-weight:700;">進捗</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--text-faint);">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+      <span style="font-size:10px;">履歴</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--text-faint);">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 21 8l-9 5-9-5 9-5Z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/></svg>
+      <span style="font-size:10px;">ルーティン</span>
+    </div>
+  </div>
+
+</div>
+
+</x-dc>
+<script data-dc-script>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      exerciseIndex: 0,
+      exercises: [
+        { name: 'ベンチプレス', oneRm: 117, monthGain: '5', data: [
+          {label:'7/1',weight:85},{label:'7/8',weight:87.5},{label:'7/15',weight:90},
+          {label:'7/29',weight:92.5},{label:'8/12',weight:95},{label:'8/24',weight:100}
+        ]},
+        { name: 'スクワット', oneRm: 152, monthGain: '10', data: [
+          {label:'7/1',weight:110},{label:'7/8',weight:112.5},{label:'7/15',weight:117.5},
+          {label:'7/29',weight:120},{label:'8/12',weight:125},{label:'8/20',weight:130}
+        ]},
+        { name: 'デッドリフト', oneRm: 175, monthGain: '7.5', data: [
+          {label:'7/1',weight:130},{label:'7/8',weight:135},{label:'7/15',weight:140},
+          {label:'7/29',weight:142.5},{label:'8/8',weight:145},{label:'8/15',weight:150}
+        ]}
+      ]
+    };
+  }
+
+  pickExercise(i) {
+    this.setState({ exerciseIndex: i });
+  }
+
+  renderVals() {
+    const cur = this.state.exercises[this.state.exerciseIndex];
+    const chips = this.state.exercises.map((ex, i) => {
+      const selected = i === this.state.exerciseIndex;
+      return {
+        name: ex.name,
+        bg: selected ? 'var(--accent)' : 'var(--bg-card)',
+        color: selected ? '#161206' : 'var(--text-dim)',
+        border: selected ? 'var(--accent)' : 'var(--border)',
+        pick: () => this.pickExercise(i)
+      };
+    });
+
+    const data = cur.data;
+    const W = 330, H = 190, padX = 14, padTop = 16, padBottom = 40;
+    const values = data.map(d => d.weight);
+    const max = Math.max(...values), min = Math.min(...values);
+    const range = (max - min) || 1;
+    const stepX = (W - padX * 2) / (data.length - 1);
+    const points = data.map((d, i) => {
+      const x = padX + i * stepX;
+      const y = padTop + (H - padTop - padBottom) * (1 - (d.weight - min) / range);
+      const isLast = i === data.length - 1;
+      return {
+        x: x.toFixed(1), y: y.toFixed(1), label: d.label,
+        r: isLast ? 5 : 3.5,
+        fill: isLast ? 'var(--accent)' : 'var(--bg-card)'
+      };
+    });
+    const linePath = points.map((p, i) => (i === 0 ? 'M' : 'L') + p.x + ' ' + p.y).join(' ');
+    const areaPath = linePath + ' L' + points[points.length - 1].x + ' ' + (H - padBottom) + ' L' + points[0].x + ' ' + (H - padBottom) + ' Z';
+
+    const history = data.slice().reverse().map(d => ({ date: d.label, weight: d.weight }));
+
+    return {
+      chips,
+      best: max,
+      oneRm: cur.oneRm,
+      monthGain: cur.monthGain,
+      points,
+      linePath,
+      areaPath,
+      history
+    };
+  }
+}
+</script>
+</body>
+</html>

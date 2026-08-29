@@ -1,0 +1,10 @@
+{
+  "artboards": [
+    { "file": "Main.dc.html", "x": 0, "y": 0, "w": 390, "h": 844, "title": "ホーム", "is_interactive": true },
+    { "file": "Log.dc.html", "x": 470, "y": 0, "w": 390, "h": 844, "title": "記録", "is_interactive": true },
+    { "file": "Progress.dc.html", "x": 940, "y": 0, "w": 390, "h": 844, "title": "進捗", "is_interactive": true },
+    { "file": "History.dc.html", "x": 1410, "y": 0, "w": 390, "h": 844, "title": "履歴", "is_interactive": true },
+    { "file": "Routines.dc.html", "x": 1880, "y": 0, "w": 390, "h": 844, "title": "ルーティン", "is_interactive": true }
+  ],
+  "launch": { "view": "canvas" }
+}

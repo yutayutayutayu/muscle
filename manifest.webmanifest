@@ -1,0 +1,14 @@
+{
+  "name": "Muscle Log",
+  "short_name": "MuscleLog",
+  "description": "筋トレの重量・回数を記録するアプリ",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#121214",
+  "theme_color": "#121214",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
