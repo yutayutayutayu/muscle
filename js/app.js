@@ -34,6 +34,7 @@ const state = {
   screen: 'home',
   activeSession: null,
   selectedRoutineId: null,
+  sessionSetup: null,
   progressExerciseId: null,
   historyExpandedId: null,
   routinesExpandedId: null,
@@ -156,7 +157,7 @@ async function homeHtml() {
         <div class="num" style="font-size:44px;line-height:1.05;margin-top:12px;">${chosen.name}</div>
         <div style="font-size:14px;color:var(--text-dim);margin-top:10px;">${chosen.muscleGroup}</div>
       </div>
-      <button class="btn-primary" onclick="App.startSession('${chosen.id}')" style="font-size:16px;padding:18px;display:flex;align-items:center;justify-content:center;gap:8px;">トレーニング開始 ${icon.arrowRight('var(--accent-ink)')}</button>
+      <button class="btn-primary" onclick="App.setupSession('${chosen.id}')" style="font-size:16px;padding:18px;display:flex;align-items:center;justify-content:center;gap:8px;">トレーニング開始 ${icon.arrowRight('var(--accent-ink)')}</button>
     </div>
 
     <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px;">
@@ -190,17 +191,17 @@ async function logHtml() {
   const session = state.activeSession;
   if (!session) return emptyState('記録', 'セッションが開始されていません。');
   const cur = session.exercises[session.exerciseIndex];
-  const isLast = session.exerciseIndex === session.exercises.length - 1;
+  const doneCount = session.exercises.filter((ex) => ex.sets.length > 0).length;
   return `
-  <div style="padding:32px 26px 24px;display:flex;flex-direction:column;gap:26px;">
+  <div style="padding:32px 26px 28px;display:flex;flex-direction:column;gap:26px;">
     <div style="display:flex;justify-content:space-between;align-items:center;">
       <button onclick="App.cancelSession()">${icon.back('var(--text-dim)')}</button>
-      <div style="font-size:13px;color:var(--text-faint);">${session.routineName}</div>
+      <div style="font-size:13px;color:var(--text-faint);">${session.routineName} ・ ${doneCount}/${session.exercises.length}種目 記録済み</div>
       <button onclick="App.finishSession()" style="font-size:14px;color:var(--accent);font-weight:700;">完了</button>
     </div>
 
     <div class="tab-row">
-      ${session.exercises.map((ex, i) => `<button class="tab ${i === session.exerciseIndex ? 'active' : ''}" onclick="App.pickLogExercise(${i})">${ex.exerciseName}</button>`).join('')}
+      ${session.exercises.map((ex, i) => `<button class="tab ${i === session.exerciseIndex ? 'active' : ''}" onclick="App.pickLogExercise(${i})">${ex.exerciseName}${ex.sets.length > 0 ? '<span style="display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--good);margin-left:6px;vertical-align:middle;"></span>' : ''}</button>`).join('')}
     </div>
 
     <div>
@@ -212,9 +213,10 @@ async function logHtml() {
       ${cur.sets.map((s, i) => setRowHtml(s, i)).join('')}
       <button onclick="App.addSet()" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:16px 0;color:var(--text-dim);font-size:14px;">${icon.plus('var(--text-dim)')} セット追加</button>
     </div>
-  </div>
-  <div style="padding:16px 26px 20px;border-top:1px solid var(--border);">
-    <button class="btn-primary" onclick="App.nextExercise()" style="width:100%;font-size:15px;padding:16px;">${isLast ? 'セッションを完了' : '次の種目へ'}</button>
+
+    ${session.exerciseIndex < session.exercises.length - 1
+      ? `<button onclick="App.pickLogExercise(${session.exerciseIndex + 1})" style="align-self:flex-start;color:var(--accent);font-size:13px;font-weight:700;">次: ${session.exercises[session.exerciseIndex + 1].exerciseName} →</button>`
+      : ''}
   </div>`;
 }
 
@@ -389,7 +391,7 @@ async function routinesHtml() {
       detail = `<div style="padding:0 0 20px;display:flex;flex-direction:column;gap:10px;">
         ${names.map((n) => `<div style="font-size:13px;color:var(--text-dim);">${n}</div>`).join('')}
         <div style="display:flex;gap:18px;margin-top:6px;">
-          <button onclick="App.startSession('${r.id}')" style="color:var(--accent);font-size:13px;font-weight:700;">このルーティンで開始 →</button>
+          <button onclick="App.setupSession('${r.id}')" style="color:var(--accent);font-size:13px;font-weight:700;">このルーティンで開始 →</button>
           <button onclick="App.deleteRoutine('${r.id}')" style="color:var(--text-faint);font-size:13px;">削除</button>
         </div>
       </div>`;
@@ -449,8 +451,40 @@ async function routineNewHtml() {
   </div>`;
 }
 
+async function sessionSetupHtml() {
+  const draft = state.sessionSetup;
+  const exercises = await db.listExercises();
+  const grouped = groupBy(exercises, 'muscleGroup');
+  const canStart = draft.selectedExerciseIds.size > 0;
+  return `
+  <div style="padding:32px 26px 100px;display:flex;flex-direction:column;gap:22px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <button onclick="App.go('home')">${icon.back('var(--text-dim)')}</button>
+      <div style="font-size:15px;font-weight:700;">${draft.routineName}</div>
+      <div style="width:19px;"></div>
+    </div>
+    <div style="font-size:12px;color:var(--text-dim);line-height:1.6;">AIのおすすめ種目にチェックが付いています。今日の内容に合わせて自由に追加・削除できます。</div>
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      ${Object.entries(grouped).map(([group, list]) => `
+        <div>
+          <div style="font-size:12px;color:var(--text-dim);margin-bottom:8px;">${group}</div>
+          ${list.map((ex) => {
+            const checked = draft.selectedExerciseIds.has(ex.id);
+            return `<button onclick="App.toggleSetupExercise('${ex.id}')" class="check-row" style="width:100%;text-align:left;">
+              <span class="checkbox ${checked ? 'checked' : ''}">${checked ? icon.check('var(--bg)') : ''}</span>
+              <span style="font-size:14px;">${ex.name}</span>
+            </button>`;
+          }).join('')}
+        </div>`).join('')}
+    </div>
+  </div>
+  <div style="padding:16px 26px 20px;border-top:1px solid var(--border);">
+    <button id="start-session-btn" class="btn-primary" onclick="App.confirmStartSession()" ${canStart ? '' : 'disabled'} style="width:100%;font-size:15px;padding:16px;">この内容でトレーニング開始 (${draft.selectedExerciseIds.size}種目)</button>
+  </div>`;
+}
+
 function navHtml() {
-  if (state.screen === 'routine-new') return '';
+  if (state.screen === 'routine-new' || state.screen === 'session-setup') return '';
   const tabs = [['home', 'ホーム'], ['log', '記録'], ['progress', '進捗'], ['goal', '目標'], ['history', '履歴'], ['routines', 'ルーティン']];
   return `<div class="nav">${tabs.map(([key, label]) => {
     const active = state.screen === key;
@@ -460,7 +494,7 @@ function navHtml() {
 }
 
 async function render() {
-  const screens = { home: homeHtml, log: logHtml, progress: progressHtml, goal: goalHtml, history: historyHtml, routines: routinesHtml, 'routine-new': routineNewHtml };
+  const screens = { home: homeHtml, log: logHtml, progress: progressHtml, goal: goalHtml, history: historyHtml, routines: routinesHtml, 'routine-new': routineNewHtml, 'session-setup': sessionSetupHtml };
   const fn = screens[state.screen] || homeHtml;
   const html = await fn();
   root.innerHTML = `<div class="screen">${html}</div>${navHtml()}`;
@@ -471,20 +505,32 @@ async function go(name) {
   if (name === 'routine-new') state.newRoutine = { name: '', selectedExerciseIds: new Set() };
   if (name === 'log' && !state.activeSession) {
     const routines = await db.listRoutines();
-    if (routines[0]) { await startSession(routines[0].id); return; }
+    if (routines[0]) { await setupSession(routines[0].id); return; }
   }
   state.screen = name;
   render();
 }
 
-async function startSession(routineId) {
+async function setupSession(routineId) {
   const routines = await db.listRoutines();
   const routine = routines.find((r) => r.id === routineId);
   if (!routine) return;
+  state.sessionSetup = { routineId: routine.id, routineName: routine.name, selectedExerciseIds: new Set(routine.exerciseIds) };
+  state.screen = 'session-setup';
+  render();
+}
+
+function toggleSetupExercise(id) {
+  const set = state.sessionSetup.selectedExerciseIds;
+  if (set.has(id)) set.delete(id); else set.add(id);
+  render();
+}
+
+async function buildSessionExercises(exerciseIds) {
   const exercises = await db.listExercises();
   const exMap = Object.fromEntries(exercises.map((e) => [e.id, e]));
   const sessionExercises = [];
-  for (const exId of routine.exerciseIds) {
+  for (const exId of exerciseIds) {
     const ex = exMap[exId];
     if (!ex) continue;
     const previous = await db.lastSessionSetsForExercise(exId);
@@ -497,8 +543,21 @@ async function startSession(routineId) {
       sets: []
     });
   }
-  state.selectedRoutineId = routine.id;
-  state.activeSession = { routineId: routine.id, routineName: routine.name, exercises: sessionExercises, exerciseIndex: 0 };
+  return sessionExercises;
+}
+
+async function confirmStartSession() {
+  const draft = state.sessionSetup;
+  if (!draft.selectedExerciseIds.size) return;
+  const routines = await db.listRoutines();
+  const routine = routines.find((r) => r.id === draft.routineId);
+  const orderedIds = [];
+  if (routine) routine.exerciseIds.forEach((id) => { if (draft.selectedExerciseIds.has(id)) orderedIds.push(id); });
+  draft.selectedExerciseIds.forEach((id) => { if (!orderedIds.includes(id)) orderedIds.push(id); });
+
+  const sessionExercises = await buildSessionExercises(orderedIds);
+  state.selectedRoutineId = draft.routineId;
+  state.activeSession = { routineId: draft.routineId, routineName: draft.routineName, exercises: sessionExercises, exerciseIndex: 0 };
   state.screen = 'log';
   render();
 }
@@ -551,12 +610,6 @@ function toggleSetDone(i) {
   const cur = state.activeSession.exercises[state.activeSession.exerciseIndex];
   cur.sets[i].done = !cur.sets[i].done;
   render();
-}
-
-function nextExercise() {
-  const session = state.activeSession;
-  if (session.exerciseIndex < session.exercises.length - 1) { session.exerciseIndex++; render(); }
-  else finishSession();
 }
 
 function pickProgressExercise(id) { state.progressExerciseId = id; render(); }
@@ -612,7 +665,8 @@ function loadGoalFromStorage() {
 }
 
 window.App = {
-  go, startSession, cancelSession, finishSession, pickLogExercise, addSet, adjustSet, toggleSetDone, nextExercise,
+  go, setupSession, toggleSetupExercise, confirmStartSession, cancelSession, finishSession,
+  pickLogExercise, addSet, adjustSet, toggleSetDone,
   pickProgressExercise, selectBodyType, adjustGoal, toggleHistory, toggleRoutine, deleteRoutine,
   updateDraftName, toggleDraftExercise, saveDraftRoutine
 };
